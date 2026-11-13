@@ -32,3 +32,26 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - Fixed route path mismatch in `VendorCard.jsx` to resolve 404 navigation errors[cite: 72, 77, 108].
 - One thing the AI got wrong and how I fixed it:
   - `VendorCard.jsx` linked to `/vendors/:id` instead of `/vendor/:id`[cite: 108]. Updated the route string in `VendorCard.jsx` to match the exact route path defined in `App.jsx`[cite: 72, 77].
+
+
+  ## Week 5
+
+- **Date:** 14 November 2026
+- **Tool:** Gemini
+- **Questions / Prompts Used:**
+  - Asked how to structure `AuthProvider` and `ProtectedRoute` in React Router so `/cart` redirects logged-out users to `/login` and returns them to `/cart` after signing in.
+  - Asked why Firebase threw `auth/api-key-not-valid` during registration and checked how Vite reads `VITE_FIREBASE_*` variables from `.env.local`.
+  - Asked how to separate my Week 5 authentication commit and `week-5` tag cleanly from my Week 6 Firestore files.
+- **How I Verified and Adapted It:**
+  - Wrote `authErrors.js`, `AuthProvider.jsx`, `LoginPage.jsx`, and `RegisterPage.jsx` using my existing CSS classes, fixed the API key entry in `.env.local`, and verified registration, Email/Password login, Google sign-in, and `/cart` redirects locally before tagging `week-5`.
+
+## Week 6
+
+- **Date:** 14 November 2026
+- **Tool:** Gemini
+- **Questions / Prompts Used:**
+  - Asked why clicking "Add to cart" on `VendorPage.jsx` was not triggering updates and why the `All vendors` back link lost its green styling after refactoring the page.
+  - Asked for a quick review of `useVendor.js` and `orders.js` to confirm both `onSnapshot` listeners were cleaned up on unmount and that my Digit 7 `note` field mapped properly into `items[]`.
+- **How I Verified and Adapted It:**
+  - Passed `onAdd={addToCart}` to `MenuList` and restored `<main className="container">` on `VendorPage.jsx` and `OrdersPage.jsx`.
+  - Seeded `2417377-aubasani-kitchen` into Firestore, placed a test order with an item note (`"less ice"`), and verified live `Preparing` status updates, pickup time edits, and order cancellation in the Firebase Console.
