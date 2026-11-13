@@ -4,7 +4,6 @@ import { CartContext } from './cart-context.js'
 
 function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
 
@@ -57,52 +56,30 @@ function CartProvider({ children }) {
     )
   }, [setCart])
 
-  const placeOrder = useCallback((details) => {
-    const orderTotal = cart.reduce(
-      (sum, line) => sum + line.item.price * line.qty,
-      0
-    )
-
-    const order = {
-      id: `order-${Date.now()}`,
-      ...details,
-      items: cart.map((line) => ({
-        item: line.item,
-        qty: line.qty,
-        note: line.note,
-      })),
-      total: orderTotal,
-      placedAt: new Date().toISOString(),
-    }
-
-    setOrders((previousOrders) => [order, ...previousOrders])
+  const clearCart = useCallback(() => {
     setCart([])
-
-    return order
-  }, [cart, setCart, setOrders])
+  }, [setCart])
 
   const value = useMemo(
     () => ({
       cart,
-      orders,
       count,
       total,
       addToCart,
       changeQty,
       removeFromCart,
       updateNote,
-      placeOrder,
+      clearCart,
     }),
     [
       cart,
-      orders,
       count,
       total,
       addToCart,
       changeQty,
       removeFromCart,
       updateNote,
-      placeOrder,
+      clearCart,
     ]
   )
 
