@@ -4,74 +4,105 @@ import {
   onSnapshot,
   query,
   where,
-  serverTimestamp,
   writeBatch,
   updateDoc,
   deleteDoc,
+  serverTimestamp,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
-// CREATE: Groups cart items by vendor and saves one order per shop in a single batch[cite: 19, 35]
-export async function placeOrders(user, cart, details) {
-  const byVendor = new Map()
-  for (const line of cart) {
-    const lines = byVendor.get(line.item.vendorId) ?? []
-    byVendor.set(line.item.vendorId, [...lines, line])
+export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
+
+// Groups cart lines by vendorId and saves one order document per vendor atomically
+export async function placeOrders(user, arg2, arg3, arg4, arg5) {
+  let cartLines
+  let details
+
+  if (Array.isArray(arg2)) {
+    cartLines = arg2
+    details = arg3 || {}
+  } else if (Array.isArray(arg3)) {
+    details = arg2 || {}
+    cartLines = arg3
+  } else {
+    details = { name: arg2, pickupTime: arg3, mahallah: arg4 }
+    cartLines = arg5 || []
+  }
+
+  const studentName = details.name || details.studentName || user.displayName || ''
+  const pickupTime = details.pickupTime || ''
+  const mahallah = details.mahallah || ''
+
+  const byVendor = {}
+  for (const line of cartLines) {
+    const product = line.item ?? line
+    const vid = product.vendorId
+    if (!byVendor[vid]) byVendor[vid] = []
+    byVendor[vid].push({
+      product,
+      qty: line.qty ?? 1,
+      note: line.note ?? product.note ?? '',
+    })
   }
 
   const batch = writeBatch(db)
-  for (const [vendorId, lines] of byVendor) {
-    const ref = doc(collection(db, 'orders')) // Auto-generates a unique order ID[cite: 19, 35]
+  for (const [vendorId, lines] of Object.entries(byVendor)) {
+    const ref = doc(collection(db, 'orders'))
+    const items = lines.map(({ product, qty, note }) => ({
+      itemId: product.id,
+      name: product.name,
+      price: Number(product.price),
+      qty,
+      note: note.trim(),
+    }))
+    const total = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+
     batch.set(ref, {
       studentUid: user.uid,
-      studentName: details.name,
-      mahallah: details.mahallah,
-      pickupTime: details.pickupTime,
+      studentName,
       vendorId,
-      vendorName: lines[0].item.vendorName,
-      // Digit 7 Personal Feature: save each item's note inside the order document
-      items: lines.map(({ item, qty, note }) => ({
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        qty,
-        note: note ?? '',
-      })),
-      total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
+      vendorName: lines[0].product.vendorName || vendorId,
+      vendorOwnerUid: lines[0].product.vendorOwnerUid ?? null,
+      items,
+      total,
+      pickupTime,
+      mahallah,
       status: 'Received',
       createdAt: serverTimestamp(),
     })
   }
-
   await batch.commit()
 }
 
-// READ LIVE (TODO 3): Listens only to orders belonging to the signed-in student[cite: 20, 35]
+// Live listener for a student's own orders
 export function subscribeToMyOrders(uid, onData, onError) {
   const q = query(collection(db, 'orders'), where('studentUid', '==', uid))
-
   return onSnapshot(
     q,
     (snapshot) => {
       const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-      // Sort newest first in JavaScript so no composite index is required[cite: 20, 35, 62]
-      orders.sort(
-        (a, b) =>
-          (b.createdAt?.toMillis?.() ?? Date.now()) -
-          (a.createdAt?.toMillis?.() ?? Date.now())
-      )
+      orders.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0))
       onData(orders)
     },
     onError
   )
 }
 
-// UPDATE: Changes only the pickupTime field[cite: 22, 38]
-export function changePickupTime(orderId, pickupTime) {
-  return updateDoc(doc(db, 'orders', orderId), { pickupTime })
+// Live listener for a vendor's incoming orders
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
+  return onSnapshot(
+    q,
+    (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    onError
+  )
 }
 
-// DELETE (TODO 5): Deletes the order document from Firestore[cite: 22, 38]
-export function cancelOrder(orderId) {
-  return deleteDoc(doc(db, 'orders', orderId))
-}
+export const updateOrderStatus = (orderId, status) =>
+  updateDoc(doc(db, 'orders', orderId), { status })
+
+export const changePickupTime = (orderId, pickupTime) =>
+  updateDoc(doc(db, 'orders', orderId), { pickupTime })
+
+export const cancelOrder = (orderId) =>
+  deleteDoc(doc(db, 'orders', orderId))

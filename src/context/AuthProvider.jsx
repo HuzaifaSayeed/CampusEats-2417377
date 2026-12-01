@@ -10,28 +10,54 @@ import {
 } from 'firebase/auth'
 import { auth } from '../firebase.js'
 import { AuthContext } from './auth-context.js'
+import { ensureUserProfile, subscribeToProfile } from '../services/users.js'
 
 const googleProvider = new GoogleAuthProvider()
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser)
-      setLoading(false)
+    let stopProfile = () => {}
+    const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      stopProfile()
+      setUser(firebaseUser)
+      if (!firebaseUser) {
+        setProfile(null)
+        setLoading(false)
+        return
+      }
+      setLoading(true)
+      try {
+        await ensureUserProfile(firebaseUser)
+      } catch (err) {
+        console.error(err)
+      }
+      stopProfile = subscribeToProfile(
+        firebaseUser.uid,
+        (p) => {
+          setProfile(p)
+          setLoading(false)
+        },
+        () => setLoading(false)
+      )
     })
-    return unsubscribe
+
+    return () => {
+      stopAuth()
+      stopProfile()
+    }
   }, [])
 
   async function register(name, email, password) {
     const cred = await createUserWithEmailAndPassword(auth, email, password)
     if (name.trim()) {
       await updateProfile(cred.user, { displayName: name.trim() })
-      // Refresh local user state so Header displays the new displayName immediately
       setUser({ ...cred.user, displayName: name.trim() })
     }
+    await ensureUserProfile(cred.user, name.trim())
     return cred.user
   }
 
@@ -47,9 +73,11 @@ function AuthProvider({ children }) {
     return signOut(auth)
   }
 
+  const role = profile?.role ?? null
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, register, login, loginWithGoogle, logout }}
+      value={{ user, profile, role, loading, register, login, loginWithGoogle, logout }}
     >
       {children}
     </AuthContext.Provider>

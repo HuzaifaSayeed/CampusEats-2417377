@@ -10,33 +10,35 @@ function VendorPage() {
   const { addToCart } = useCart()
 
   if (loading) return <Loading />
-  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+  if (error) return <ErrorMessage message={error} />
   if (!vendor) {
     return (
       <main className="container">
         <p className="muted">Vendor not found.</p>
-        <Link to="/">← All vendors</Link>
+        <Link className="link" to="/">← All vendors</Link>
       </main>
     )
   }
 
-  // Attach vendorName to every item so orders know which shop they belong to
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+  const enrichedMenu = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }))
 
   return (
     <main className="container">
-      <p>
-        <Link
-          to="/"
-          className="tag"
-          style={{ textDecoration: 'none', padding: '0.35rem 0.75rem', fontSize: '0.85rem' }}
-        >
-          ← All vendors
-        </Link>
-      </p>
-      <h2 className="section-title">{vendor.name}</h2>
-      <p className="muted">{vendor.location} · {vendor.openHours}</p>
-      <MenuList items={items} onAdd={addToCart} />
+      <Link className="link" to="/">← All vendors</Link>
+      <div className="vendor-header">
+        <h2>{vendor.name}</h2>
+        <p className="muted">
+          {vendor.location} · {vendor.openHours} ·{' '}
+          <span className={vendor.isOpen ? 'open' : 'closed'}>
+            {vendor.isOpen ? 'Open now' : 'Closed'}
+          </span>
+        </p>
+      </div>
+      <MenuList items={enrichedMenu} isOpen={vendor.isOpen} onAdd={addToCart} />
     </main>
   )
 }
