@@ -1,8 +1,12 @@
+import { useContext } from 'react'
 import { NavLink } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
+import { CartContext } from '../context/cart-context.js'
 
-function Header({ cartCount }) {
+function Header() {
   const { user, role, logout } = useAuth()
+  const cart = useContext(CartContext)
+  const count = cart?.count ?? 0
 
   return (
     <header className="header">
@@ -14,7 +18,7 @@ function Header({ cartCount }) {
         {role === 'student' && <NavLink className="link" to="/become-vendor">Sell food</NavLink>}
         <NavLink className="link" to="/orders">My Orders</NavLink>
         <NavLink className="link cart" to="/cart">
-          Cart <span className="badge">{cartCount}</span>
+          Cart {count > 0 && <span className="badge">{count}</span>}
         </NavLink>
 
         {user ? (

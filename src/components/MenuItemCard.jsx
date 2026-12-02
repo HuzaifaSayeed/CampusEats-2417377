@@ -1,4 +1,6 @@
-function MenuItemCard({ item, isOpen, onAdd }) {
+import { memo } from 'react'
+
+function MenuItemCard({ item, isOpen = true, onAdd }) {
   return (
     <article className="card menu-item">
       {item.photoUrl ? (
@@ -23,4 +25,4 @@ function MenuItemCard({ item, isOpen, onAdd }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)

@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { CartContext } from './cart-context.js'
 
-function CartProvider({ children }) {
-  const [cart, setCart] = useLocalStorage('campuseats-cart', [])
+function UserCartProvider({ storageKey, children }) {
+  const [cart, setCart] = useLocalStorage(storageKey, [])
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
 
@@ -87,6 +88,19 @@ function CartProvider({ children }) {
     <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
+  )
+}
+
+function CartProvider({ children }) {
+  const { user } = useAuth()
+  const storageKey = user
+    ? `campuseats-cart-${user.uid}`
+    : 'campuseats-cart-guest'
+
+  return (
+    <UserCartProvider key={storageKey} storageKey={storageKey}>
+      {children}
+    </UserCartProvider>
   )
 }
 

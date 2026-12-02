@@ -33,12 +33,18 @@ body { margin: 0; }
 .nav { display: flex; gap: 1.25rem; }
 .nav a { color: #fff; text-decoration: none; }
 .badge {
-  background: #fff;
-  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  margin-left: 0.35rem;
   border-radius: 999px;
-  padding: 0 0.5rem;
+  background: #ffffff;
+  color: #064e3b;
+  font-size: 0.75rem;
   font-weight: 700;
-  font-size: 0.85rem;
 }
 
 .container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }

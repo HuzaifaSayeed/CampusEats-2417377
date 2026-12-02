@@ -55,3 +55,16 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **How I Verified and Adapted It:**
   - Passed `onAdd={addToCart}` to `MenuList` and restored `<main className="container">` on `VendorPage.jsx` and `OrdersPage.jsx`.
   - Seeded `2417377-aubasani-kitchen` into Firestore, placed a test order with an item note (`"less ice"`), and verified live `Preparing` status updates, pickup time edits, and order cancellation in the Firebase Console.
+
+  ## Week 7
+
+- **Tools used:** Gemini
+- **How AI assisted:** Debugged prop/CSS mismatches (`MenuList` and `MenuItemCard`), aligned `placeOrders` parameter handling in `src/services/orders.js`, structured `firestore.rules` `affectedKeys()` constraints for vendor status updates and student `pickupTime` edits, and guided Rules Playground test cases.
+- **Verification:** Tested student, vendor, and admin user flows locally against live Firestore, verified real-time order status transitions across two browser sessions, and validated allow/deny rules in the Firebase Rules Playground.
+
+## Week 8
+
+- **Tools used:** Gemini
+- **How AI assisted:** Guided `memo`, `useCallback`, `useMemo`, and `React.lazy` code-splitting setup; helped structure Vitest and React Testing Library suites for `validateCheckout`, `MenuItemCard`, `ProtectedRoute`, and Digit 7 per-item note sanitization (`src/features.js`); diagnosed the `ProtectedRoute` `<Outlet />` test failure and per-user `CartProvider` storage isolation; and walked through `firebase.json` SPA rewrites and Firebase Hosting deployment.
+- **What I kept or changed:** Kept the pure note-sanitization helpers in `src/features.js`, the mocked `useAuth` pattern in `ProtectedRoute.test.jsx`, and the `UserCartProvider` keyed by `user.uid` in `CartProvider.jsx`; adjusted `Header.jsx` and `.badge` CSS so the cart count pill only renders when items are in the cart.
+- **One thing the AI got wrong:** Initially assumed `ProtectedRoute.jsx` rendered `<Outlet />` exclusively and assumed `Header.jsx` was rendered directly inside `Layout.jsx`, whereas `App.jsx` passes `children` to `ProtectedRoute` and `Layout.jsx` delegates the navbar to `Header.jsx`; I updated `ProtectedRoute.jsx` to support `children ?? <Outlet />` and connected `CartContext` directly inside `Header.jsx`.
