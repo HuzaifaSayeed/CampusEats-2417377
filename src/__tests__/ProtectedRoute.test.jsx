@@ -26,7 +26,7 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Login page')).toBeInTheDocument()
   })
 
-it('shows the page to a signed-in user', () => {
+  it('shows the page to a signed-in user', () => {
     useAuth.mockReturnValue({
       user: { uid: 'u1' },
       role: 'student',

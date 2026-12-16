@@ -2,16 +2,23 @@ import { useContext } from 'react'
 import { NavLink } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { CartContext } from '../context/cart-context.js'
+import { useInstallPrompt } from '../hooks/useInstallPrompt.js'
 
 function Header() {
   const { user, role, logout } = useAuth()
   const cart = useContext(CartContext)
   const count = cart?.count ?? 0
+  const { canInstall, install } = useInstallPrompt()
 
   return (
     <header className="header">
       <NavLink className="logo-link logo" to="/">CampusEats</NavLink>
       <nav className="nav">
+        {canInstall && (
+          <button type="button" className="link install-btn" onClick={install}>
+            Install app
+          </button>
+        )}
         <NavLink className="link" to="/" end>Vendors</NavLink>
         {role === 'vendor' && <NavLink className="link" to="/dashboard">Dashboard</NavLink>}
         {role === 'admin' && <NavLink className="link" to="/admin">Admin</NavLink>}

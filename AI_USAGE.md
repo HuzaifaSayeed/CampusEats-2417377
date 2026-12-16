@@ -68,3 +68,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **How AI assisted:** Guided `memo`, `useCallback`, `useMemo`, and `React.lazy` code-splitting setup; helped structure Vitest and React Testing Library suites for `validateCheckout`, `MenuItemCard`, `ProtectedRoute`, and Digit 7 per-item note sanitization (`src/features.js`); diagnosed the `ProtectedRoute` `<Outlet />` test failure and per-user `CartProvider` storage isolation; and walked through `firebase.json` SPA rewrites and Firebase Hosting deployment.
 - **What I kept or changed:** Kept the pure note-sanitization helpers in `src/features.js`, the mocked `useAuth` pattern in `ProtectedRoute.test.jsx`, and the `UserCartProvider` keyed by `user.uid` in `CartProvider.jsx`; adjusted `Header.jsx` and `.badge` CSS so the cart count pill only renders when items are in the cart.
 - **One thing the AI got wrong:** Initially assumed `ProtectedRoute.jsx` rendered `<Outlet />` exclusively and assumed `Header.jsx` was rendered directly inside `Layout.jsx`, whereas `App.jsx` passes `children` to `ProtectedRoute` and `Layout.jsx` delegates the navbar to `Header.jsx`; I updated `ProtectedRoute.jsx` to support `children ?? <Outlet />` and connected `CartContext` directly inside `Header.jsx`.
+
+## Week 9 — App Shell, Web App Manifest & Service Worker
+
+- **Tools used:** Gemini
+- **What I asked:**
+  - How to implement Lab 9 Part B (Steps B1–B5) on my Week 8 CampusEats repo: `public/manifest.webmanifest`, `index.html`, a hand-written `public/sw.js`, `src/registerSW.js`, `src/hooks/useInstallPrompt.js`, `src/components/Header.jsx`, and `firebase.json`.
+  - How to add my Digit 7 personal feature shortcut (`"My cart"` opening `/cart` with per-item order notes preserved across app restarts) and verify the PWA in Chrome DevTools and on my phone.
+- **What I kept or changed:**
+  - **Kept:** The `manifest.webmanifest` fields and `"My orders"` / `"My cart"` shortcuts, the `public/sw.js` lifecycle handlers (`install` caching the shell and hashed `/assets/`, `activate` deleting old caches, `fetch` using network-first for navigation and cache-first for static files while ignoring `/__/` and external Firebase origins), production-only registration in `src/registerSW.js`, the `useInstallPrompt` hook, and the `Cache-Control: no-cache` header for `/sw.js` in `firebase.json`.
+  - **Changed / Adapted:** Replaced the initial component snippet with one tailored to my individual Week 8 `Header.jsx` (which uses `CartContext` directly rather than a `useCart` hook) and placed the extracted `CampusEats_Icons.zip` files into `public/icons/`.
+- **One thing the AI got wrong:**
+  - Because `firebase.json` was missing from my first file upload, the AI initially referenced my `src/firebase.js` project config and tailored `Header.jsx` to a different repo version until I re-uploaded my actual root `firebase.json` and individual Week 8 starter files.
