@@ -80,3 +80,22 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - **Changed / Adapted:** Replaced the initial component snippet with one tailored to my individual Week 8 `Header.jsx` (which uses `CartContext` directly rather than a `useCart` hook) and placed the extracted `CampusEats_Icons.zip` files into `public/icons/`.
 - **One thing the AI got wrong:**
   - Because `firebase.json` was missing from my first file upload, the AI initially referenced my `src/firebase.js` project config and tailored `Header.jsx` to a different repo version until I re-uploaded my actual root `firebase.json` and individual Week 8 starter files.
+
+  ## Week 10 — Workbox & Caching Strategies
+
+- **Tools used:** Gemini
+- **What I asked:**
+  - How to migrate my individual Week 9 CampusEats repo to Workbox using `vite-plugin-pwa` (Steps B1–B5): deleting the hand-written service worker files, configuring `navigateFallback` and `navigateFallbackDenylist`, adding `runtimeCaching` for menu images, updating the `README.md` offline table (including my Digit 7 order notes feature), and building `ReloadPrompt.jsx`.
+  - How to fix `http://localhost:4173` showing my group project instead of my individual app, why `menu-images` did not show up in Cache Storage yet, how to test offline deep links and the Reload prompt, and how to inspect the generated `dist/sw.js`.
+- **What I kept or changed:**
+  - **Kept:** The `VitePWA` config in `vite.config.js` (`registerType: 'prompt'`, `globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}']`, `navigateFallback: '/index.html'`, `navigateFallbackDenylist: [/^\/__\//]`, and the `CacheFirst` `menu-images` rule with `maxEntries: 60`, `maxAgeSeconds: 60 * 60 * 24 * 30`, and `statuses: [0, 200]`), the `"My orders"` and `"My cart"` shortcuts, `ReloadPrompt.jsx` rendered in `Layout.jsx`, and the `README.md` offline table explaining why Digit 7 order notes in `localStorage` need no service worker cache rule.
+  - **Changed / Verified:** Styled the `Reload` and `Close` buttons inline in `ReloadPrompt.jsx`, confirmed the three Week 9 files (`public/sw.js`, `public/manifest.webmanifest`, `src/registerSW.js`) were deleted, checked `dist/sw.js` for the compiled `menu-images` rule and `NavigationRoute`, cleared the stale group service worker on `localhost:4173`, verified all 12 precached entries (including `AdminPage`, `DashboardPage`, and `SeedPage`), tested `/`, `/vendor/2417377-aubasani-kitchen`, `/orders`, and `/cart` with `npm run preview` stopped, and verified the update prompt by temporarily adding `· v2` to `src/components/Footer.jsx`.
+- **One thing the AI got wrong:**
+  - Initially mentioned an outdated group `v1.1` deadline (`Sun 27 Dec`) before correcting it to `Mon 4 Jan` after reading the Week 10 lab sheet, and suggested looking for `menu-images` in Cache Storage without realizing my seeded menu items use letter badges instead of external `<img>` URLs—so `menu-images` is only created once a real image URL is loaded.
+
+  ## Week 11 – Offline-First PWA & Testing (2026-12-23)
+
+- **Tool:** Google Gemini
+- **Tasks:** Configured and verified non-blocking offline Firestore writes (`placeOrders` and `MenuManager.addMenuItem`), offline status detection (`useOnlineStatus` and `OfflineBanner`), cached/pending order UI with Digit 7 per-item note persistence, and `OfflineBanner.test.jsx` unit tests.
+- **Debugging:** Diagnosed stale service worker caching during offline checkout testing, resolved the `vite-plugin-pwa@1.1.0` vs Vite 8 `ERESOLVE` conflict with `--legacy-peer-deps`, and identified missing `@testing-library/jest-dom`, `@testing-library/dom`, and `@testing-library/user-event` devDependencies required by `src/setupTests.js` and `src/__tests__/MenuItemCard.test.jsx`.
+- **Verification:** Verified offline checkout and reconnection sync (`orders/xUcCx8tyOHqBB7y0BjaE` with `note: "more rice"`), vendor menu offline add notice, and all 5 Vitest suites passing (`13 passed`).
