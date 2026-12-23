@@ -13,8 +13,8 @@ import { db } from '../firebase.js'
 
 export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
 
-// Groups cart lines by vendorId and saves one order document per vendor atomically
-export async function placeOrders(user, arg2, arg3, arg4, arg5) {
+// Groups cart lines by vendorId and returns the batch promise so callers decide whether to await
+export function placeOrders(user, arg2, arg3, arg4, arg5) {
   let cartLines
   let details
 
@@ -71,7 +71,8 @@ export async function placeOrders(user, arg2, arg3, arg4, arg5) {
       createdAt: serverTimestamp(),
     })
   }
-  await batch.commit()
+
+  return batch.commit()
 }
 
 // Live listener for a student's own orders
@@ -79,10 +80,16 @@ export function subscribeToMyOrders(uid, onData, onError) {
   const q = query(collection(db, 'orders'), where('studentUid', '==', uid))
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
-      const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-      orders.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0))
-      onData(orders)
+      const orders = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        pending: d.metadata.hasPendingWrites,
+      }))
+      const seconds = (o) => o.createdAt?.seconds ?? Number.MAX_SAFE_INTEGER
+      orders.sort((a, b) => seconds(b) - seconds(a))
+      onData(orders, snapshot.metadata.fromCache)
     },
     onError
   )
@@ -93,7 +100,16 @@ export function subscribeToVendorOrders(ownerUid, onData, onError) {
   const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
   return onSnapshot(
     q,
-    (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    { includeMetadataChanges: true },
+    (snapshot) =>
+      onData(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          pending: d.metadata.hasPendingWrites,
+        })),
+        snapshot.metadata.fromCache
+      ),
     onError
   )
 }

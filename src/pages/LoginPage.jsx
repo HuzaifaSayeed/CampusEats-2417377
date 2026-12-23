@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { getAuthErrorMessage } from '../authErrors.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
 function LoginPage() {
+  const online = useOnlineStatus()
   const { login, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -16,6 +18,7 @@ function LoginPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (!online) return
     setError('')
     setSubmitting(true)
     try {
@@ -29,6 +32,7 @@ function LoginPage() {
   }
 
   async function handleGoogleLogin() {
+    if (!online) return
     setError('')
     setSubmitting(true)
     try {
@@ -74,7 +78,15 @@ function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <button type="submit" className="btn" disabled={submitting}>
+          {!online && (
+            <p className="field-error">You need a connection to log in.</p>
+          )}
+
+          <button
+            type="submit"
+            className="btn"
+            disabled={submitting || !online}
+          >
             {submitting ? 'Signing in…' : 'Log in'}
           </button>
         </form>
@@ -83,7 +95,7 @@ function LoginPage() {
           type="button"
           className="btn btn-outline"
           onClick={handleGoogleLogin}
-          disabled={submitting}
+          disabled={submitting || !online}
         >
           Continue with Google
         </button>

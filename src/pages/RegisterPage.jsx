@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { getAuthErrorMessage } from '../authErrors.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
 function RegisterPage() {
+  const online = useOnlineStatus()
   const { register, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
 
@@ -15,6 +17,7 @@ function RegisterPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (!online) return
     setError('')
 
     if (!name.trim()) {
@@ -34,6 +37,7 @@ function RegisterPage() {
   }
 
   async function handleGoogleSignUp() {
+    if (!online) return
     setError('')
     setSubmitting(true)
     try {
@@ -90,7 +94,15 @@ function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <button type="submit" className="btn" disabled={submitting}>
+          {!online && (
+            <p className="field-error">You need a connection to register.</p>
+          )}
+
+          <button
+            type="submit"
+            className="btn"
+            disabled={submitting || !online}
+          >
             {submitting ? 'Creating account…' : 'Register'}
           </button>
         </form>
@@ -99,7 +111,7 @@ function RegisterPage() {
           type="button"
           className="btn btn-outline"
           onClick={handleGoogleSignUp}
-          disabled={submitting}
+          disabled={submitting || !online}
         >
           Continue with Google
         </button>
